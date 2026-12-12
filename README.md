@@ -53,7 +53,7 @@ or may not have run. That is the same as `execute_code` today. Every error names
 ## Develop
 
 ```bash
-npm ci --prefix sidecar && node --test sidecar/test/
+npm ci --prefix sidecar && node --test "sidecar/test/*.test.mjs"
 uv run --with pytest python -m pytest
 ```
 

@@ -45,7 +45,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --prefix sidecar
-      - run: node --test sidecar/test/
+      - run: node --test "sidecar/test/*.test.mjs"
 
   no-core-leak:
     name: no-core-leak

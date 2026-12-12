@@ -1,0 +1,15 @@
+[
+  {"name": "missing required", "schema": {"type": "object", "properties": {"q": {"type": "string"}}, "required": ["q"]}, "value": {}, "errors": ["$.q: required"]},
+  {"name": "wrong type", "schema": {"type": "object", "properties": {"q": {"type": "string"}}, "required": ["q"]}, "value": {"q": 1}, "errors": ["$.q: expected string, got number"]},
+  {"name": "allOf required is enforced", "schema": {"allOf": [{"type": "object", "properties": {"q": {"type": "string"}}, "required": ["q"]}]}, "value": {}, "errors": ["$.q: required"]},
+  {"name": "unexpected property when closed", "schema": {"type": "object", "properties": {"query": {"type": "string"}}, "additionalProperties": false}, "value": {"qurey": "x"}, "errors": ["$.qurey: unexpected property"]},
+  {"name": "valid value", "schema": {"type": "object", "properties": {"q": {"type": "string"}}, "required": ["q"]}, "value": {"q": "x"}, "errors": []},
+  {"name": "enum", "schema": {"enum": ["a", "b"]}, "value": "c", "errors": ["$: must be one of \"a\", \"b\""]},
+  {"name": "oneOf matching twice", "schema": {"oneOf": [{"type": "number"}, {"type": "integer"}]}, "value": 1, "errors": ["$: matches more than one shape"]},
+  {"name": "anyOf matching none", "schema": {"anyOf": [{"type": "string"}, {"type": "number"}]}, "value": true, "errors": ["$: does not match any allowed shape"]},
+  {"name": "array item type", "schema": {"type": "array", "items": {"type": "integer"}}, "value": [1, "x"], "errors": ["$[1]: expected integer, got string"]},
+  {"name": "$ref resolves inside its document", "schema": {"$ref": "#/$defs/S", "$defs": {"S": {"type": "string"}}}, "value": 5, "errors": ["$: expected string, got number"]},
+  {"name": "false property schema", "schema": {"type": "object", "properties": {"a": false}}, "value": {"a": 1}, "errors": ["$.a: not allowed"]},
+  {"name": "closed tuple rejects extra", "schema": {"type": "array", "prefixItems": [{"type": "string"}], "items": false}, "value": ["a", 2], "errors": ["$[1]: not allowed"]},
+  {"name": "integer rejects fractions", "schema": {"type": "integer"}, "value": 1.5, "errors": ["$: expected integer, got number"]}
+]

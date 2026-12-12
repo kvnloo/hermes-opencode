@@ -1,0 +1,68 @@
+{
+  "contracts": [
+    {"id": "web.search", "readOnly": true, "wrapper": {"key": "params", "required": true},
+     "inputSchema": {"type": "object", "properties": {"params": {"type": "object", "properties": {"q": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["q"]}}, "required": ["params"]}},
+    {"id": "fs.write_file", "readOnly": false,
+     "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}}, "required": ["path", "content"]}},
+    {"id": "x.find", "readOnly": true,
+     "inputSchema": {"allOf": [{"type": "object", "properties": {"q": {"type": "string"}}, "required": ["q"]}]}},
+    {"id": "fs.readFile", "readOnly": true,
+     "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}, "encoding": {"enum": ["utf8", "base64"]}}, "required": ["path"], "additionalProperties": false},
+     "outputSchema": {"type": "object", "properties": {"content": {"type": "string"}}, "required": ["content"]}},
+    {"id": "web.fetch-page", "readOnly": true, "wrapper": {"key": "opts", "required": false},
+     "inputSchema": {"type": "object", "properties": {"opts": {"type": "object", "properties": {"url": {"type": "string"}}}}}},
+    {"id": "sh.run", "readOnly": false, "freeform": true, "inputSchema": {"type": "string"}},
+    {"id": "doc.twin", "readOnly": true,
+     "inputSchema": {"type": "object", "properties": {"x": {"$ref": "#/$defs/Item"}}, "required": ["x"], "$defs": {"Item": {"type": "string"}}},
+     "outputSchema": {"type": "object", "properties": {"y": {"$ref": "#/$defs/Item"}}, "required": ["y"], "$defs": {"Item": {"type": "number"}}}},
+    {"id": "none.ping", "readOnly": true, "inputSchema": {"type": "object", "properties": {}}}
+  ],
+  "ids_sorted": ["doc.twin", "fs.readFile", "fs.write_file", "none.ping", "sh.run", "web.fetch-page", "web.search", "x.find"],
+  "signatures": {
+    "web.search": "web.search(args: { q: string; limit?: number }): Promise<unknown>",
+    "web.fetch-page": "web.fetch-page(args?: { url?: string }): Promise<unknown>",
+    "x.find": "x.find(args: { q: string }): Promise<unknown>",
+    "fs.readFile": "fs.readFile(args: { path: string; encoding?: \"utf8\" | \"base64\" }): Promise<{ content: string }>",
+    "fs.write_file": "fs.write_file(args: { path: string; content: string }): Promise<unknown>",
+    "sh.run": "sh.run(input: string): Promise<unknown>",
+    "doc.twin": "doc.twin(args: { x: string }): Promise<{ y: number }>",
+    "none.ping": "none.ping(): Promise<unknown>"
+  },
+  "wrapped_payloads": [
+    {"id": "web.search", "args": {"q": "a"}, "payload": {"params": {"q": "a"}}},
+    {"id": "web.fetch-page", "omitted": true, "payload": {}},
+    {"id": "fs.readFile", "args": {"path": "a"}, "payload": {"path": "a"}}
+  ],
+  "input_verdicts": [
+    {"id": "web.search", "args": {"limit": 3}, "errors": ["$.q: required"]},
+    {"id": "web.search", "args": {"q": "a"}, "errors": []},
+    {"id": "web.fetch-page", "omitted": true, "errors": []},
+    {"id": "web.search", "omitted": true, "errors": ["$: required"]},
+    {"id": "sh.run", "args": {"cmd": "ls"}, "errors": ["$: expected string, got object"]},
+    {"id": "sh.run", "args": "ls", "errors": []}
+  ],
+  "prompt": "Tool catalog: namespaces only. In the script call `search(query)` to find tools and `describe(id)` for a signature; ids look like `namespace.tool`. Both count as tool calls.\nNamespaces: doc, fs, none, sh, web, x",
+  "searches": [
+    {"q": "readFile", "ids": ["fs.readFile"]},
+    {"q": "read_file", "ids": ["fs.readFile"]},
+    {"q": "read-file", "ids": ["fs.readFile"]},
+    {"q": "read.file", "ids": ["fs.readFile"]},
+    {"q": "READ FILE", "ids": ["fs.readFile"]},
+    {"q": "fs.read_file", "ids": ["fs.readFile"]},
+    {"q": "file", "ids": ["fs.readFile", "fs.write_file"]},
+    {"q": "web", "ids": ["web.fetch-page", "web.search"]},
+    {"q": "fetch pag", "ids": ["web.fetch-page"]},
+    {"q": "search", "ids": ["web.search"]},
+    {"q": "fetchPage", "ids": ["web.fetch-page"]},
+    {"q": "  ", "ids": []},
+    {"q": "nothing-like-this", "ids": []}
+  ],
+  "normalize": [
+    {"in": "readFile", "out": ["read", "file"]},
+    {"in": "read_file", "out": ["read", "file"]},
+    {"in": "read-file", "out": ["read", "file"]},
+    {"in": "fs.readFile", "out": ["fs", "read", "file"]},
+    {"in": "a/b.c", "out": ["a", "b", "c"]},
+    {"in": "HTTPServer2", "out": ["http", "server2"]}
+  ]
+}

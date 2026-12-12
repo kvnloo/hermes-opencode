@@ -1,0 +1,59 @@
+{
+  "contracts": [
+    {"id": "fs.readFile", "readOnly": true,
+     "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}, "encoding": {"enum": ["utf8", "base64"]}}, "required": ["path"], "additionalProperties": false},
+     "outputSchema": {"type": "object", "properties": {"content": {"type": "string"}}, "required": ["content"]}},
+    {"id": "s.search", "readOnly": true,
+     "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
+    {"id": "a.get", "readOnly": true, "inputSchema": {"type": "object"}},
+    {"id": "b.get", "readOnly": true, "inputSchema": {"type": "object"}}
+  ],
+  "diagnostic_kinds": ["ParseError", "UnsupportedSyntax", "UnknownTool", "InvalidToolInput", "InvalidToolOutput", "InvalidDataValue", "ToolCallLimitExceeded", "TimeoutExceeded", "ToolFailure", "ExecutionFailure", "Truncated"],
+  "calls": [
+    {"name": "T-L2P-07 invalid input returns expected signature", "id": "fs.readFile", "args": {}, "replies": [],
+     "expect": {"ok": false, "kind": "InvalidToolInput", "message": "$.path: required", "suggestions": [], "expected": "fs.readFile(args: { path: string; encoding?: \"utf8\" | \"base64\" }): Promise<{ content: string }>"}, "dispatched": 0},
+    {"name": "misspelled argument suggests the declared one", "id": "fs.readFile", "args": {"pth": "x"}, "replies": [],
+     "expect": {"ok": false, "kind": "InvalidToolInput", "message": "$.path: required", "suggestions": ["path"], "expected": "fs.readFile(args: { path: string; encoding?: \"utf8\" | \"base64\" }): Promise<{ content: string }>"}, "dispatched": 0},
+    {"name": "T-L2P-08 unknown tool suggests closest", "id": "s.serch", "args": {}, "replies": [],
+     "expect": {"ok": false, "kind": "UnknownTool", "message": "unknown tool \"s.serch\"", "suggestions": ["s.search"], "expected": null}, "dispatched": 0},
+    {"name": "T-L2P-09 bare ambiguous name is an error listing every server", "id": "get", "args": {}, "replies": [],
+     "expect": {"ok": false, "kind": "UnknownTool", "message": "unknown tool \"get\"", "suggestions": ["a.get", "b.get"], "expected": null}, "dispatched": 0},
+    {"name": "tool failure is returned, not thrown", "id": "fs.readFile", "args": {"path": "a"}, "replies": [{"error": "disk gone"}],
+     "expect": {"ok": false, "kind": "ToolFailure", "message": "disk gone", "suggestions": [], "expected": "fs.readFile(args: { path: string; encoding?: \"utf8\" | \"base64\" }): Promise<{ content: string }>"}, "dispatched": 1},
+    {"name": "invalid output is returned with the contract", "id": "fs.readFile", "args": {"path": "a"}, "replies": [{"value": {"content": 5}}],
+     "expect": {"ok": false, "kind": "InvalidToolOutput", "message": "$.content: expected string, got number", "suggestions": [], "expected": "fs.readFile(args: { path: string; encoding?: \"utf8\" | \"base64\" }): Promise<{ content: string }>"}, "dispatched": 1},
+    {"name": "success", "id": "fs.readFile", "args": {"path": "a"}, "replies": [{"value": {"content": "A"}}],
+     "expect": {"ok": true, "value": {"content": "A"}}, "dispatched": 1}
+  ],
+  "batches": [
+    {"name": "T-L2P-10 stops after two identical-kind failures and keeps the first verbatim",
+     "items": [{"name": "fs.readFile", "args": {"path": "a"}}, {"name": "fs.readFile", "args": {}}, {"name": "fs.readFile", "args": {}}, {"name": "fs.readFile", "args": {"path": "b"}}, {"name": "fs.readFile", "args": {"path": "c"}}],
+     "replies": [{"value": {"content": "A"}}],
+     "kinds": ["ok", "InvalidToolInput", "InvalidToolInput"], "skipped": 2, "dispatched": 1,
+     "failFast": {"kind": "InvalidToolInput", "after": 2,
+       "first": {"ok": false, "kind": "InvalidToolInput", "message": "$.path: required", "suggestions": [], "expected": "fs.readFile(args: { path: string; encoding?: \"utf8\" | \"base64\" }): Promise<{ content: string }>"}}},
+    {"name": "tool failures also fail fast",
+     "items": [{"name": "fs.readFile", "args": {"path": "a"}}, {"name": "fs.readFile", "args": {"path": "b"}}, {"name": "fs.readFile", "args": {"path": "c"}}, {"name": "fs.readFile", "args": {"path": "d"}}],
+     "replies": [{"error": "boom: disk 1"}, {"error": "boom: disk 2"}],
+     "kinds": ["ToolFailure", "ToolFailure"], "skipped": 2, "dispatched": 2,
+     "failFast": {"kind": "ToolFailure", "after": 1,
+       "first": {"ok": false, "kind": "ToolFailure", "message": "boom: disk 1", "suggestions": [], "expected": "fs.readFile(args: { path: string; encoding?: \"utf8\" | \"base64\" }): Promise<{ content: string }>"}}},
+    {"name": "alternating kinds do not trip fail-fast",
+     "items": [{"name": "fs.readFile", "args": {}}, {"name": "fs.readFile", "args": {"path": "a"}}, {"name": "fs.readFile", "args": {}}, {"name": "fs.readFile", "args": {"path": "b"}}],
+     "replies": [{"error": "x"}, {"value": {"content": "B"}}],
+     "kinds": ["InvalidToolInput", "ToolFailure", "InvalidToolInput", "ok"], "skipped": 0, "dispatched": 2, "failFast": null}
+  ],
+  "budget": {
+    "max": 3,
+    "ops": [["search", "read"], ["describe", "fs.readFile"], ["search", "get"], ["describe", "fs.readFile"], ["search", "get"]],
+    "kinds": ["ok", "ok", "ok", "ToolCallLimitExceeded", "ToolCallLimitExceeded"]
+  },
+  "truncate": [
+    {"s": "ab\ud83d\ude00cd", "max": 3, "text": "ab\n// truncated", "truncated": true},
+    {"s": "ab\ud83d\ude00cd", "max": 4, "text": "ab\ud83d\ude00\n// truncated", "truncated": true},
+    {"s": "ab\ud83d\ude00cd", "max": 6, "text": "ab\ud83d\ude00cd", "truncated": false},
+    {"s": "\ud83d\ude00\ud83d\ude00", "max": 1, "text": "\n// truncated", "truncated": true},
+    {"s": "\ud83d\ude00\ud83d\ude00", "max": 3, "text": "\ud83d\ude00\n// truncated", "truncated": true},
+    {"s": "abc", "max": 0, "text": "\n// truncated", "truncated": true}
+  ]
+}

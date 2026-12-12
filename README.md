@@ -47,6 +47,7 @@ or may not have run. That is the same as `execute_code` today. Every error names
 | `plugin.yaml`, `__init__.py` | Hermes plugin entry; re-exports `hermes_opencode.register` |
 | `hermes_opencode/` | `register(ctx)` with the seam probe; `bridge.py` is the stdio JSON-lines host with limits |
 | `sidecar/` | Node >= 24 runner; `psychoscript` pinned exactly at 0.3.0 |
+| `hermes_opencode/{schema,catalog,recovery}.py`, `sidecar/lib/*.mjs` | Pure contract object, 3-state JSON Schema to TS renderer, search/describe, namespaces-only prompt, recovery protocol. Same logic in Python (host) and JS (guest), pinned by `fixtures/*.json` |
 | `docs/DESIGN.md` | Design and the later list |
 | `scripts/no_core_leak.sh` | Installs into a Hermes checkout and checks core is untouched |
 

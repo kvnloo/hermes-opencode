@@ -1,0 +1,17 @@
+[project]
+name = "hermes-opencode"
+version = "0.1.0"
+description = "Hermes plugin: opencode-style Code Mode on psychoscript. Disabled on Hermes builds without turn-scoped nested dispatch."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib -p no:cacheprovider"
+pythonpath = ["."]
+xfail_strict = true

@@ -1,0 +1,17 @@
+{
+  "name": "hermes-opencode-sidecar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Confined psychoscript runner for the hermes-opencode plugin. Talks JSON lines on stdio.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "psychoscript": "0.3.0"
+  }
+}

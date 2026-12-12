@@ -1,0 +1,10 @@
+name: hermes-opencode
+version: 0.1.0
+description: "opencode-style Code Mode: one confined psychoscript script that calls Hermes tools. Registers nothing on Hermes builds without turn-scoped nested dispatch."
+author: kvnloo
+license: MIT
+homepage: https://github.com/kvnloo/hermes-opencode
+manifest_version: 2
+api_version: 1
+python_runtime: external
+provides_tools: []

@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  HERMES_DEPS: ruamel.yaml python-dotenv rich httpx pyyaml tomli-w
+
+jobs:
+  python:
+    name: python tests on stock Hermes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          ref: main
+          path: hermes-agent
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix sidecar
+      - uses: astral-sh/setup-uv@v5
+      - name: pytest
+        env:
+          HERMES_OPENCODE_REQUIRE_STOCK: "1"
+          PYTHONPATH: hermes-agent
+        run: |
+          uv run --no-project --python 3.14 --with pytest $(for d in $HERMES_DEPS; do printf -- '--with %s ' "$d"; done) \
+            python -m pytest -v -rxX
+
+  sidecar:
+    name: sidecar tests (Node 24)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix sidecar
+      - run: node --test sidecar/test/
+
+  no-core-leak:
+    name: no-core-leak
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          ref: main
+          path: hermes-agent
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - name: install into stock Hermes and compare against baseline
+        run: |
+          uv run --no-project --python 3.14 $(for d in $HERMES_DEPS; do printf -- '--with %s ' "$d"; done) \
+            bash scripts/no_core_leak.sh hermes-agent
